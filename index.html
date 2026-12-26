@@ -645,7 +645,27 @@
       .section { padding: 3.5rem 1.25rem; }
       .how { padding: 3.5rem 1.25rem; }
     }
-  </style>
+  
+    /* ── SUA CIDADE (faixa com busca) ── */
+    .cidade-faixa { background: #FFCC00; padding: 1.6rem 1.25rem; border-bottom: 4px solid #004D2C; }
+    .cidade-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; justify-content: space-between; }
+    .cidade-txt { flex: 1 1 380px; }
+    .cidade-tag { display: inline-block; background: #004D2C; color: #FFCC00; font-size: .72rem; font-weight: 800; letter-spacing: 1px; padding: .2rem .55rem; border-radius: 6px; }
+    .cidade-txt h2 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); font-weight: 900; letter-spacing: -.5px; line-height: 1.15; margin: .45rem 0 .3rem; color: #1A1A1A; }
+    .cidade-txt h2 span { color: #004D2C; }
+    .cidade-txt p { font-size: .95rem; color: #3D3A2E; margin: 0; }
+    .cidade-busca { flex: 1 1 340px; max-width: 460px; position: relative; margin: 0; }
+    .cidade-campo { display: flex; background: #fff; border: 3px solid #004D2C; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+    .cidade-campo input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 16px; padding: .85rem 1rem; outline: none; }
+    .cidade-campo button { border: 0; background: #004D2C; color: #fff; font: inherit; font-weight: 800; padding: 0 1.2rem; cursor: pointer; }
+    .cidade-campo button:hover { background: #006B3C; }
+    #cidadeRes { list-style: none; position: absolute; left: 0; right: 0; top: 3.6rem; background: #fff; border-radius: 10px; margin: 0; padding: 0; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.2); z-index: 20; }
+    #cidadeRes:empty { display: none; }
+    #cidadeRes a { display: block; padding: .6rem 1rem; color: #1A1A1A; text-decoration: none; font-weight: 600; }
+    #cidadeRes a:hover, #cidadeRes a:focus { background: #EEF6F1; }
+    #cidadeRes small { color: #5A6473; font-weight: 500; }
+    .cidade-todas { display: inline-block; margin-top: .5rem; font-size: .85rem; font-weight: 700; color: #004D2C; }
+</style>
   <!-- Vercel Analytics -->
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -657,11 +677,40 @@
   <div style="display:flex;align-items:center;gap:1.25rem">
     <a href="/como-usar.html" class="nav-btn nav-btn-ghost">Como usar</a>
     <a href="/planos.html" class="nav-btn nav-btn-ghost">Planos</a>
+    <a href="/municipios/" class="nav-btn nav-btn-ghost">Sua cidade</a>
     <a href="/dados.html" class="nav-btn nav-btn-ghost">Dados do agro</a>
     <a href="https://app.safrabook.com.br/login" class="nav-btn">Entrar</a>
   </div>
 </nav>
-<a href="/municipios/" style="display:block;background:#FFCC00;color:#1A1A1A;text-align:center;font-weight:700;font-size:.92rem;padding:.55rem 1rem;text-decoration:none">Novo: veja o gado, a soja, a cana e o café da sua cidade →</a>
+<!-- SUA CIDADE: busca direto na faixa (26/12/2026; antes era só um texto) -->
+<section class="cidade-faixa">
+  <div class="cidade-inner">
+    <div class="cidade-txt">
+      <span class="cidade-tag">NOVO · GRÁTIS</span>
+      <h2>Quanto gado e soja tem <span>na sua cidade?</span></h2>
+      <p>Rebanho, soja, cana e café dos 5.571 municípios do Brasil, com a história desde 1974. Dados do IBGE.</p>
+    </div>
+    <form class="cidade-busca" action="/municipios/" onsubmit="return irCidade()">
+      <div class="cidade-campo">
+        <input id="cidadeQ" type="search" placeholder="Digite sua cidade" autocomplete="off" aria-label="Nome da cidade">
+        <button type="submit">Ver →</button>
+      </div>
+      <ul id="cidadeRes"></ul>
+      <a class="cidade-todas" href="/municipios/">ou escolha pelo estado</a>
+    </form>
+  </div>
+</section>
+<script>
+(function(){
+  var q=document.getElementById('cidadeQ'),res=document.getElementById('cidadeRes'),L=null;
+  function norm(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+  function carrega(){if(L)return Promise.resolve(L);return fetch('/municipios/lista.json').then(function(r){return r.json()}).then(function(d){L=d.map(function(x){return{n:x[0],u:x[1],s:x[2],k:norm(x[0])}});return L})}
+  function busca(){var t=norm(q.value);res.textContent='';if(t.length<2)return;carrega().then(function(l){if(norm(q.value)!==t)return;var a=l.filter(function(x){return x.k.indexOf(t)===0}),b=l.filter(function(x){return x.k.indexOf(t)>0});res.textContent='';a.concat(b).slice(0,7).forEach(function(x){var li=document.createElement('li'),k=document.createElement('a'),sm=document.createElement('small');k.href='/municipios/'+x.u.toLowerCase()+'/'+x.s+'/';k.textContent=x.n+' ';sm.textContent=x.u;k.appendChild(sm);li.appendChild(k);res.appendChild(li)})}).catch(function(){})}
+  window.irCidade=function(){var k=res.querySelector('a');if(k){location.href=k.href;return false}return true};
+  q.addEventListener('focus',function(){carrega().catch(function(){})},{once:true});
+  q.addEventListener('input',busca);
+})();
+</script>
 
 <!-- HERO -->
 <section class="hero" id="lista">
@@ -800,9 +849,9 @@
     </div>
 
     <div class="card yellow">
-      <span class="card-icon">👥</span>
-      <h3>Comunidade do agro</h3>
-      <p>Feed e conversas com produtores, agrônomos e prestadores. Conecte-se com quem entende do campo.</p>
+      <span class="card-icon">⛽</span>
+      <h3>Tanque de combustível</h3>
+      <p>Lance a compra de diesel, veja de qual tanque saiu cada abastecimento e confira o estoque com a régua.</p>
     </div>
 
     <div class="card blue">
